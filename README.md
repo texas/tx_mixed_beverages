@@ -26,6 +26,12 @@ make slurp    # Import into database (~5-10 minutes with bulk insert)
 make process  # Generate statistics (~28 minutes)
 ```
 
+For periodic updates, use the API:
+
+```bash
+make update  # Imports new data from the API, then generates statistics
+```
+
 #### Data Deduplication
 
 The source data contains duplicate entries where the same TABC permit and date appear multiple times with different location names. This typically occurs with temporary permits (TB) where:
@@ -41,7 +47,7 @@ The source data contains duplicate entries where the same TABC permit and date a
   - Location #1: "Randy's Cafe" (venue) → **KEPT**
   - Location #3: "Courtney Wedding Reception" (event) → DROPPED
 
-This deduplication happens during the `slurp` command and respects the `unique_together = ("tabc_permit", "date")` constraint in the Receipt model.
+This deduplication happens during the `slurp` command and respects the `unique_together = ("tabc_permit", "tax_number", "date")` constraint in the Receipt model.
 
 ### Querying Data
 
