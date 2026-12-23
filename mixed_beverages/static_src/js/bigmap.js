@@ -1,3 +1,4 @@
+/* global URLS */
 import L from "leaflet"
 import { MarkerClusterGroup } from "leaflet.markercluster"
 import "leaflet-hash"
