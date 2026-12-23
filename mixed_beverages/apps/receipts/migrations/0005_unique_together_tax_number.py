@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('receipts', '0004_alter_receipt_tax_number'),
+        ("receipts", "0004_alter_receipt_tax_number"),
     ]
 
     operations = [
         migrations.AlterUniqueTogether(
-            name='receipt',
-            unique_together={('tabc_permit', 'tax_number', 'date')},
+            name="receipt",
+            unique_together={("tabc_permit", "tax_number", "date")},
         ),
     ]
