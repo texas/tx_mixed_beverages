@@ -95,8 +95,8 @@ class Command(BaseCommand):
                 headers={"User-Agent": "tx-mixed-beverages/1.0"},
                 params={
                     "$order": "obligation_end_date_yyyymmdd desc",
-                    "$offset": offset,
-                    "$limit": 2000,  # Default: 1000
+                    "$offset": str(offset),
+                    "$limit": "2000",  # Default: 1000
                 },
             )
             data = res.json()

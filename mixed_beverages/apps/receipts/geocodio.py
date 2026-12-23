@@ -1,5 +1,7 @@
 import os
+from collections.abc import Sequence
 from decimal import Decimal
+from typing import TYPE_CHECKING, TypedDict
 
 import requests
 from django.core.management.base import CommandError
@@ -13,6 +15,16 @@ API_URL = "https://api.geocod.io/v1.7/geocode"
 BATCH_SIZE = 10_000  # Geocodio's per-request maximum
 
 
+if TYPE_CHECKING:
+    from django_stubs_ext import WithAnnotations
+
+    # TODO: make `Location.avg_total` a `GeneratedField` and remove these types
+    class RecentBusiness(TypedDict):
+        avg_total: Decimal | None
+
+    type RecentLocation = WithAnnotations[Location, RecentBusiness]
+
+
 def get_api_key() -> str:
     api_key = os.environ.get("GEOCODIO_API_KEY")
     if not api_key:
@@ -20,7 +32,7 @@ def get_api_key() -> str:
     return api_key
 
 
-def order_by_recent_business(qs: QuerySet[Location]) -> QuerySet[Location]:
+def order_by_recent_business(qs: QuerySet[Location]) -> QuerySet[RecentLocation]:
     """
     Annotate `avg_total` (see `utils.set_location_data`) and order by it,
     highest first.
@@ -31,7 +43,7 @@ def order_by_recent_business(qs: QuerySet[Location]) -> QuerySet[Location]:
 
 
 def geocode(
-    api_key: str, locations: list[Location]
+    api_key: str, locations: Sequence[Location]
 ) -> list[tuple[float, float, Decimal] | None]:
     """
     Batch geocode locations. Returns one entry per location, in order:

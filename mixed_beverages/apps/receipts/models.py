@@ -32,15 +32,16 @@ class Location(BaseLocation):
         bits = []
         if self.name:
             bits.append(self.name)
-        if self.coordinate_quality:
+        if self.coordinate_quality and self.coordinate:
             bits.append(f"({self.coordinate.y},{self.coordinate.x})")
-            bits.append(self.coordinate_quality)
+            bits.append(str(self.coordinate_quality))
         return " ".join(bits)
 
     def get_absolute_url(self):
-        return "{0}#16/{1.coordinate.y}/{1.coordinate.x}".format(
-            reverse("mixed_beverages:home"), self
-        )
+        home = reverse("mixed_beverages:home")
+        if not self.coordinate:
+            return home
+        return f"{home}#16/{self.coordinate.y}/{self.coordinate.x}"
 
     @property
     def address(self):

@@ -7,7 +7,7 @@ from factory.fuzzy import FuzzyDate, FuzzyDecimal, FuzzyText
 from . import models
 
 
-class LocationFactory(factory.django.DjangoModelFactory):
+class LocationFactory(factory.django.DjangoModelFactory[models.Location]):
     class Meta:
         model = models.Location
         skip_postgeneration_save = True
@@ -27,7 +27,7 @@ class LocationFactory(factory.django.DjangoModelFactory):
                 self.receipts.add(receipt)
 
 
-class ReceiptFactory(factory.django.DjangoModelFactory):
+class ReceiptFactory(factory.django.DjangoModelFactory[models.Receipt]):
     class Meta:
         model = models.Receipt
 

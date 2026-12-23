@@ -12,10 +12,10 @@ def refresh(instance):
 class PostProcessTests(TestCase):
     def test_set_location_data_filters_old_avg_tax(self):
         # setup
-        location = LocationFactory()
-        ReceiptFactory(location=location, date="1970-11-01", total=1)
+        location = LocationFactory.create()
+        ReceiptFactory.create(location=location, date="1970-11-01", total=1)
         # need a recent receipt so it knows not to go back in time
-        ReceiptFactory(date="2015-02-01", total=1337)
+        ReceiptFactory.create(date="2015-02-01", total=1337)
 
         set_location_data()
 
@@ -24,10 +24,10 @@ class PostProcessTests(TestCase):
 
     def test_set_location_data_deletes_old_data(self):
         # setup
-        location = LocationFactory()
-        receipt = ReceiptFactory(location=location, date="2015-02-01", total=1)
+        location = LocationFactory.create()
+        receipt = ReceiptFactory.create(location=location, date="2015-02-01", total=1)
         # need a recent receipt so it knows not to go back in time
-        ReceiptFactory(date="2015-02-01", total=1337)
+        ReceiptFactory.create(date="2015-02-01", total=1337)
 
         set_location_data()
         location.refresh_from_db()
@@ -43,12 +43,12 @@ class PostProcessTests(TestCase):
 
     def test_set_location_data_works(self):
         # setup
-        location = LocationFactory()
-        ReceiptFactory(location=location, date="2014-11-01", total=1)
-        ReceiptFactory(location=location, date="2014-12-01", total=2)
-        ReceiptFactory(location=location, date="2015-01-01", total=3)
-        ReceiptFactory(location=location, date="2015-02-01", total=4)
-        ReceiptFactory(location=location, date="2015-03-01", total=5)
+        location = LocationFactory.create()
+        ReceiptFactory.create(location=location, date="2014-11-01", total=1)
+        ReceiptFactory.create(location=location, date="2014-12-01", total=2)
+        ReceiptFactory.create(location=location, date="2015-01-01", total=3)
+        ReceiptFactory.create(location=location, date="2015-02-01", total=4)
+        ReceiptFactory.create(location=location, date="2015-03-01", total=5)
 
         set_location_data()
 
@@ -57,8 +57,8 @@ class PostProcessTests(TestCase):
 
     def test_set_location_data_only_has_two_decimal_places(self):
         # setup
-        location = LocationFactory()
-        ReceiptFactory(location=location, date="2015-01-01", total=3.3333333333)
+        location = LocationFactory.create()
+        ReceiptFactory.create(location=location, date="2015-01-01", total=3.3333333333)
 
         set_location_data()
 

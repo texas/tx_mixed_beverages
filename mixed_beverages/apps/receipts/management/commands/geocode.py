@@ -1,4 +1,5 @@
 import time
+from decimal import Decimal
 
 from django.contrib.gis.geos import Point
 from django.core.management.base import BaseCommand
@@ -29,7 +30,7 @@ class Command(BaseCommand):
     def handle(self, limit, dry_run, *args, **options):
         qs = geocodio.order_by_recent_business(
             Location.objects.filter(coordinate__isnull=True)
-        ).filter(avg_total__gt=0)  # skip idle (0) and unknown (null) locations
+        ).filter(avg_total__gt=Decimal(0))  # skip idle (0) and unknown (null) locations
         total = qs.count()
         if limit is not None:
             qs = qs[:limit]
