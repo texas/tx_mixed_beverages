@@ -1,5 +1,5 @@
 import L from "leaflet"
-import "leaflet.markercluster"
+import { MarkerClusterGroup } from "leaflet.markercluster"
 import "leaflet-hash"
 import "./ui/Control.GeoZoom"
 import debounce from "lodash/debounce"
@@ -33,7 +33,7 @@ function markerStyle(feature) {
 }
 
 function addMarkersToMap(map, nav, data) {
-  const markers = new L.MarkerClusterGroup({
+  const markers = new MarkerClusterGroup({
     disableClusteringAtZoom: DECLUSTER_ZOOM,
     maxClusterRadius: 50,
   })
