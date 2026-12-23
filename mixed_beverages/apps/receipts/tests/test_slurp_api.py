@@ -1,7 +1,7 @@
 from django.test import TestCase
 
-from ...models import Location, Receipt
-from .slurp_api import import_data_from_api, location_get
+from ..management.commands.slurp_api import import_data_from_api, location_get
+from ..models import Location, Receipt
 
 # https://data.texas.gov/resource/naix-2893.json?$limit=1
 data = [

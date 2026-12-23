@@ -4,7 +4,7 @@ help: ## Shows this help
 	@echo "$$(grep -h '#\{2\}' $(MAKEFILE_LIST) | sed 's/: #\{2\} /	/' | column -t -s '	')"
 
 install: ## Install the project for local dev
-	uv sync --upgrade --all-extras
+	uv sync --upgrade
 	bun install
 
 clean: ## Remove temporary files
@@ -26,13 +26,22 @@ dev: ## Run the development server
 	bun run dev
 
 lint: ## Check project linting rules
+lint: lint-py lint-js
+
+lint-py: ## Check Python linting rules
 	uv run ruff format --check .
 	uv run ruff check .
 	uv run mypy .
 
+lint-js: ## Check JS and CSS linting rules
+	bun lint
+	bun run format:check
+
 delint: ## Fix fixable linting errors
 	uv run ruff format .
 	uv run ruff check . --fix
+	bun lint --fix
+	bun run format
 
 resetmigrations:
 	find . -name "0001_initial.py" -delete
@@ -49,7 +58,7 @@ admin: ## Set up a local admin/admin account
 	echo "from django.contrib.auth import get_user_model; \
 	  User = get_user_model(); \
 	  User.objects.create_superuser('admin', 'admin@example.com', 'admin')" | \
-	  python manage.py shell
+	  $(MANAGE) shell
 
 .PHONY: data
 # As of 2026-11-02 the data is 755.64MB and takes 8m43s to download
@@ -70,6 +79,12 @@ slurp: ## Import downloaded CSVs
 # Takes ~3m7s to run from scratch
 process: ## Generate stats
 	$(MANAGE) post_process
+
+slurp_api: ## Import new data from the API
+	$(MANAGE) slurp_api
+
+update: ## Shortcut for 'make slurp_api process'
+update: slurp_api process
 
 import: ## Shortcut for 'make data slurp process'
 import: data slurp process

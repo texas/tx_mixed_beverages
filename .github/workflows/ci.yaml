@@ -17,16 +17,15 @@ jobs:
         with:
           enable-cache: true
       - run: sudo apt-get install -y libpq-dev libgeos-dev gdal-bin
-      - run: uv sync --all-extras
-      - run: make lint
+      - run: uv sync
+      - run: make lint-py
   lint-js:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
-      - run: bun lint
-      - run: bun run format:check
+      - run: make lint-js
   test:
     runs-on: ubuntu-latest
     services:
@@ -46,7 +45,7 @@ jobs:
         with:
           enable-cache: true
       - run: sudo apt-get install -y libpq-dev libgeos-dev gdal-bin
-      - run: uv sync --all-extras
+      - run: uv sync
       - run: make test
         env:
           DATABASE_URL: postgis://postgres:postgres@127.0.0.1/github_actions
