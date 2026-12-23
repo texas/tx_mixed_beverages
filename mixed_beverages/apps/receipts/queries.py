@@ -28,7 +28,7 @@ def canned[F: Callable[..., Any]](fn: F) -> F:
     return fn
 
 
-def _location_row(x: Location) -> dict[str, Any]:
+def _location_row(x: geocodio.RecentLocation) -> dict[str, Any]:
     return {
         "pk": x.pk,
         "name": x.name,
@@ -54,8 +54,8 @@ def geocode_summary() -> dict[str, int]:
     return {
         "locations": qs.count(),
         "missing_coordinate": missing.count(),
-        "missing_coordinate_active": missing.filter(avg_total__gt=0).count(),
-        "missing_coordinate_idle": missing.exclude(avg_total__gt=0).count(),
+        "missing_coordinate_active": missing.filter(avg_total__gt=Decimal(0)).count(),
+        "missing_coordinate_idle": missing.exclude(avg_total__gt=Decimal(0)).count(),
         "quality_at_least_0.9": located.filter(coordinate_quality__gte="0.9").count(),
         "quality_0.6_to_0.9": located.filter(
             coordinate_quality__gte="0.6", coordinate_quality__lt="0.9"
@@ -105,7 +105,7 @@ def unmatched(limit: int = 20) -> list:
     """Active locations without coordinates, busiest first."""
     qs = geocodio.order_by_recent_business(
         Location.objects.filter(coordinate__isnull=True)
-    ).filter(avg_total__gt=0)
+    ).filter(avg_total__gt=Decimal(0))
     return [_location_row(x) for x in qs[:limit]]
 
 

@@ -69,7 +69,10 @@ class Command(BaseCommand):
             if result is None:
                 continue
             lat, lng, accuracy = result
-            if accuracy <= location.coordinate_quality:
+            if (
+                location.coordinate_quality is not None
+                and accuracy <= location.coordinate_quality
+            ):
                 continue
             location.coordinate = Point(x=lng, y=lat)
             location.coordinate_quality = accuracy
