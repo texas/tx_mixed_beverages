@@ -43,7 +43,8 @@ function addMarkersToMap(map, nav, data) {
     pointToLayer: (feature, latlng) => L.circleMarker(latlng, markerStyle(feature)),
   }).addTo(markers)
   nav.saveMarkers(markers)
-  idToLayerMap = new Map(markers.getLayers().map((x) => [x.feature.id, x]))
+  const allMarkers = markers.getLayers()
+  idToLayerMap = new Map(allMarkers.map((x) => [x.feature.id, x]))
   markers.addTo(map)
   markers.on("click", function (evt) {
     // console.log("marker", evt.layer, this); // DEBUG
@@ -55,7 +56,9 @@ function addMarkersToMap(map, nav, data) {
     }
 
     const layer = idToLayerMap.get(evt.state.id)
-    layer && showLocationPopup(layer)
+    if (layer && markers.hasLayer(layer)) {
+      showLocationPopup(layer)
+    }
   }
   const locationId = parseInt(new URLSearchParams(location.search).get("id"), 10)
   if (locationId && idToLayerMap.has(locationId)) {
@@ -77,6 +80,14 @@ function addMarkersToMap(map, nav, data) {
     })
     nav.showStatsFor(navData)
   }
+  const classes = (marker) => marker.feature.properties.data.permit_classes || []
+  nav.addPermitFilter(new Set(allMarkers.flatMap(classes)), (permit) => {
+    map.closePopup()
+    markers.clearLayers()
+    markers.addLayers(permit ? allMarkers.filter((m) => classes(m).includes(permit)) : allMarkers)
+    nav.saveMarkers(markers)
+    updateNav()
+  })
   updateNav() // initial hit
   map.on("move", debounce(updateNav, 500))
 }

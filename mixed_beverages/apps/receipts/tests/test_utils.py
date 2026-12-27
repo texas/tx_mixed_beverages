@@ -1,4 +1,8 @@
+import json
+
+from django.contrib.gis.geos import Point
 from django.test import TestCase
+from django.urls import reverse
 
 from ..factories import LocationFactory, ReceiptFactory
 from ..models import Location
@@ -10,6 +14,29 @@ def refresh(instance):
 
 
 class PostProcessTests(TestCase):
+    def test_permit_classes_on_the_map(self):
+        location = LocationFactory.create(coordinate=Point(-97.74, 30.26))
+        for permit in ("MB123", "mb456", " Q-789 ", "123", "", "UNKNOWN"):
+            ReceiptFactory.create(
+                location=location, tabc_permit=permit, date="2026-11-01", total=5
+            )
+        ReceiptFactory.create(
+            location=location, tabc_permit="TB001", date="2019-03-01", total=5
+        )
+        ReceiptFactory.create(
+            location=location, tabc_permit="ZZ123", date="2026-11-01", total=0
+        )
+
+        set_location_data()
+
+        response = self.client.get(reverse("geo_list"))
+        features = json.loads(response.content)["features"]
+        self.assertEqual(len(features), 1)
+        data = features[0]["properties"]["data"]
+        self.assertEqual(data["permit_classes"], ["MB", "Q"])
+        self.assertEqual(data["avg_total"], "5.00")
+        self.assertNotIn("MB123", response.content.decode())
+
     def test_set_location_data_filters_old_avg_tax(self):
         # setup
         location = LocationFactory.create()
@@ -40,6 +67,7 @@ class PostProcessTests(TestCase):
 
         location.refresh_from_db()
         self.assertEqual(location.data["avg_total"], "0")  # not NULL like above
+        self.assertEqual(location.data["permit_classes"], [])
 
     def test_set_location_data_works(self):
         # setup

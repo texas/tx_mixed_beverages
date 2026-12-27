@@ -41,6 +41,12 @@ function contentize(data) {
   // WISHLIST better markup for this list of names
   $name.appendChild(document.createTextNode(nameHistoryStr))
   $container.appendChild($name)
+  const classes = data.data?.permit_classes
+  if (classes?.length) {
+    const $permits = document.createElement("div")
+    $permits.textContent = `TABC permit class: ${classes.join(", ")}`
+    $container.appendChild($permits)
+  }
   new Chart($container, data.receipts, {
     width: 300,
     height: 180,

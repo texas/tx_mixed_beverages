@@ -64,31 +64,16 @@ export default class {
     map.nav = this
 
     // Event handlers
-    const _keyup = (evt) => {
-      const matches = []
-      if (evt.which === 27) {
+    this.ui.search.on(
+      "input",
+      debounce(() => this.nav.showResults(), 200),
+    )
+    this.ui.search.on("keydown", (evt) => {
+      if (evt.key === "Escape") {
         this.ui.search.val("")
-        // FIXME, reset markers
-        return
+        this.nav.showResults()
       }
-      const needle = this.ui.search.val().toUpperCase()
-      if (needle.length > 2) {
-        const { searchIndex } = this.nav
-        for (let i = 0; i < searchIndex.length; ++i) {
-          if (searchIndex[i][0].indexOf(needle) !== -1) {
-            matches.push(searchIndex[i][1])
-          }
-          if (matches.length > N_RESULTS) {
-            break
-          }
-        }
-      }
-      this.nav.showMarkers(matches)
-    }
-
-    this.ui.search.on("keyup", debounce(_keyup, 200))
-    // don't build the search index until someone starts typing
-    this.ui.search.one("keyup", this.nav.buildSearchIndex.bind(this.nav))
+    })
 
     this.ui.top.on("click", "li", function (evt) {
       const marker = $(this).data("marker")
@@ -100,6 +85,39 @@ export default class {
   }
 
   // Public methods
+
+  addPermitFilter(classes, onChange) {
+    if (!classes.size) {
+      return
+    }
+    const $label = $("<label>TABC permit class </label>")
+    const $select = $("<select/>").append(new Option("All", ""))
+    for (const code of [...classes].sort()) {
+      $select.append(new Option(code, code))
+    }
+    $select.on("change", () => onChange($select.val()))
+    $label.append($select).insertBefore(this.control.ui.search)
+  }
+
+  showResults() {
+    const needle = this.control.ui.search.val().toUpperCase()
+    if (needle.length < 3) {
+      this.showMarkers(this.topLocations)
+      return
+    }
+
+    this.buildSearchIndex()
+    const matches = []
+    for (const [name, marker] of this.searchIndex) {
+      if (name.includes(needle)) {
+        matches.push(marker)
+        if (matches.length === N_RESULTS) {
+          break
+        }
+      }
+    }
+    this.showMarkers(matches)
+  }
 
   showMarkers(markers) {
     this.control.ui.top.empty()
@@ -121,8 +139,11 @@ export default class {
   }
 
   showStatsFor(data) {
-    const sorted = sortBy(data.markers, (x) => -parseFloat(x.feature.properties.data.avg_total))
-    this.showMarkers(sorted)
+    this.topLocations = sortBy(
+      data.markers,
+      (x) => -parseFloat(x.feature.properties.data.avg_total),
+    )
+    this.showResults()
     this.control.ui.markers.text(data.markers.length)
     this.control.ui.value.text(thousands(data.value))
   }
@@ -142,7 +163,7 @@ export default class {
     this.markers.eachLayer((marker) => {
       const { name } = marker.feature.properties
       if (name) {
-        this.searchIndex.push([name, marker])
+        this.searchIndex.push([name.toUpperCase(), marker])
       }
     })
   }

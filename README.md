@@ -32,6 +32,16 @@ For periodic updates, use the API:
 make update  # Imports new data from the API, then generates statistics
 ```
 
+### TABC permit classes
+
+Use the permit class selector to show locations with a matching permit prefix
+(for example, `MB` in `MB888888`). A location can have several classes. The map
+uses the same recent positive receipts as the average and counts each matching
+location once. Amounts and charts still describe the whole location.
+
+Run `make process` on existing data to populate the classes before exporting
+the map again. The filter works with the static GeoJSON feed.
+
 #### Data Deduplication
 
 The source data contains duplicate entries where the same TABC permit and date appear multiple times with different location names. This typically occurs with temporary permits (TB) where:

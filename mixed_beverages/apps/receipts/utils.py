@@ -1,6 +1,8 @@
 import datetime
+import re
 from decimal import Decimal
 
+from django.contrib.postgres.aggregates import ArrayAgg
 from django.db.models import Avg, Count
 from tqdm import tqdm
 
@@ -46,11 +48,18 @@ def set_location_data(show_progress=False):
     cutoff_date = latest_receipt_date - datetime.timedelta(days=4 * 31)
     for x in tqdm(queryset, disable=not show_progress):
         receipt_stats = x.receipts.filter(total__gt=0, date__gt=cutoff_date).aggregate(
-            Avg("total")
+            Avg("total"), permits=ArrayAgg("tabc_permit", distinct=True)
         )
+        # A location can have more than one class in the averaging period.
+        permit_classes = {
+            match[1].upper()
+            for number in receipt_stats["permits"] or []
+            if (match := re.match(r"([a-zA-Z]+)[ -]*[0-9]", number.strip()))
+        }
         old_data = x.data or {}
         x.data = {
             **old_data,
+            "permit_classes": sorted(permit_classes),
             "avg_total": str(receipt_stats["total__avg"].quantize(Decimal(".01")))
             if receipt_stats["total__avg"]
             else "0",
